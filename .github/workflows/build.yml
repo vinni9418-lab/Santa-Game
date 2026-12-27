@@ -1,0 +1,21 @@
+name: Build Santa
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: Expand-Archive -Path SANTA.zip -DestinationPath src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+        working-directory: src/SANTA
+      - run: npx electron-builder --win --publish never
+        working-directory: src/SANTA
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SantaCandy
+          path: src/SANTA/dist/SantaCandy.exe
