@@ -1,7 +1,7 @@
 name: Build Santa
 on: [push, workflow_dispatch]
 jobs:
-  build:
+  exe:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -17,5 +17,26 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - uses: actions/upload-artifact@v6
         with:
-          name: SantaCandy
+          name: SantaCandy-EXE
           path: src/SANTA/dist/SantaCandy.exe
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: unzip -q SANTA.zip -d src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: |
+          mkdir -p app/src/main/assets
+          cp ../index.html app/src/main/assets/
+          gradle assembleRelease
+        working-directory: src/SANTA/android
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SantaCandy-APK
+          path: src/SANTA/android/app/build/outputs/apk/release/app-release.apk
